@@ -1,0 +1,41 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1000 338" role="img" aria-labelledby="title desc">
+  <title id="title">Effect of random view removal during training</title>
+  <desc id="desc">Only the multi-image subgroup has a 95% bootstrap interval above zero.</desc>
+  <rect width="1000" height="338" fill="#101e2e" rx="16"/>
+  <g font-family="Arial, sans-serif" fill="#f1f6fc">
+    <text x="32" y="43" font-size="23" font-weight="bold">Change in macro AUROC</text>
+    <text x="968" y="42" text-anchor="end" font-size="15" fill="#c6d5e4">50% single-view sampling vs. full views</text>
+    <path d="M32 65H968 M32 276H968" stroke="#42586c"/>
+    <path d="M328 78V267" stroke="#33465a" />
+    <text x="328" y="96" text-anchor="middle" font-size="14" fill="#c6d5e4">-0.01</text>
+    <path d="M448 78V267" stroke="#b2c6db" stroke-dasharray="4 4"/>
+    <text x="448" y="96" text-anchor="middle" font-size="14" fill="#c6d5e4">0</text>
+    <path d="M568 78V267" stroke="#33465a" />
+    <text x="568" y="96" text-anchor="middle" font-size="14" fill="#c6d5e4">+0.01</text>
+    <path d="M688 78V267" stroke="#33465a" />
+    <text x="688" y="96" text-anchor="middle" font-size="14" fill="#c6d5e4">+0.02</text>
+    <g transform="translate(0,128)">
+      <text x="32" y="1" font-weight="bold" font-size="18">All studies</text>
+      <text x="32" y="20" font-size="14" fill="#b1c8de">859 studies</text>
+      <path d="M412 -7V7 M412 0H593 M593 -7V7" stroke="#a9cbf5" stroke-width="3"/>
+      <circle cx="501" cy="0" r="8" fill="#a9cbf5" stroke="#101e2e" stroke-width="2"/>
+      <text x="968" y="6" text-anchor="end" font-family="monospace" font-size="20" font-weight="bold" fill="#a9cbf5">+0.00439</text>
+    </g>
+    <g transform="translate(0,187)">
+      <text x="32" y="1" font-weight="bold" font-size="18">Single image</text>
+      <text x="32" y="20" font-size="14" fill="#b1c8de">391 studies</text>
+      <path d="M300 -7V7 M300 0H539 M539 -7V7" stroke="#a9cbf5" stroke-width="3"/>
+      <circle cx="426" cy="0" r="8" fill="#a9cbf5" stroke="#101e2e" stroke-width="2"/>
+      <text x="968" y="6" text-anchor="end" font-family="monospace" font-size="20" font-weight="bold" fill="#a9cbf5">-0.00186</text>
+    </g>
+    <g transform="translate(0,246)">
+      <text x="32" y="1" font-weight="bold" font-size="18">Multiple images</text>
+      <text x="32" y="20" font-size="14" fill="#b1c8de">468 studies</text>
+      <path d="M500 -7V7 M500 0H736 M736 -7V7" stroke="#5fe3c8" stroke-width="3"/>
+      <circle cx="600" cy="0" r="8" fill="#5fe3c8" stroke="#101e2e" stroke-width="2"/>
+      <text x="968" y="6" text-anchor="end" font-family="monospace" font-size="20" font-weight="bold" fill="#5fe3c8">+0.01265</text>
+    </g>
+    <text x="32" y="312" font-size="15" fill="#c6d5e4">95% percentile intervals · 2,000 paired bootstrap resamples by patient</text>
+    <text x="968" y="312" text-anchor="end" font-size="15" fill="#5fe3c8">Higher is better →</text>
+  </g>
+</svg>

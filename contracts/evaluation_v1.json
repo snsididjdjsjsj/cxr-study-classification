@@ -1,0 +1,22 @@
+{
+  "version": "local-study-macro-auc-v1",
+  "implementation": "local_not_official",
+  "evaluation_unit": "Study_id",
+  "class_order": [
+    1,
+    2,
+    3,
+    4,
+    5,
+    6,
+    7,
+    8,
+    9,
+    10
+  ],
+  "class_weight": "equal_1_over_10",
+  "missing_probability": "error",
+  "degenerate_class": "error_no_skipping",
+  "threshold_for_auc": null,
+  "source_sha256": "0b07c5a25b39ef57d693093ad3198e3489f2401d777bb76943076b4389e9b358"
+}
