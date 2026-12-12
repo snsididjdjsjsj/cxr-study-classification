@@ -1,0 +1,95 @@
+{
+  "frozen_probe": {
+    "ImageNet": {
+      "dev": 0.738556,
+      "validation": 0.711434
+    },
+    "CXR-LT": {
+      "dev": 0.804157,
+      "validation": 0.818251
+    }
+  },
+  "readouts": {
+    "BCE": 0.8242215484,
+    "ASL_variant": 0.8283297271,
+    "set_head_on_frozen_ASL": 0.8342241695,
+    "eight_model_mean": 0.8374701188
+  },
+  "weight_selection": {
+    "n_studies": 859,
+    "n_patients": 228,
+    "folds": 5,
+    "rounds": 25,
+    "equal_weight": {
+      "overall": 0.8366042715490918,
+      "single": 0.7776368699485816,
+      "multi": 0.8708830880450025
+    },
+    "fitted_weight_out_of_fold": {
+      "overall": 0.827538110157421,
+      "single": 0.7645883790341356,
+      "multi": 0.8667021510239982
+    },
+    "delta_overall": -0.009066161391670824
+  },
+  "runtime": {
+    "gpu": "Tesla T4",
+    "cpu_cores": 2,
+    "tensorrt": "10.9.0.34",
+    "unit": "one study",
+    "models": [
+      {
+        "model": "CAFormer-S36 / 384",
+        "MiB": 36.25,
+        "forward_and_pool_ms": 22.523,
+        "end_to_end_ms": 71.19,
+        "studies": 100,
+        "warmup": 5,
+        "failed": 0
+      },
+      {
+        "model": "CAFormer-S36 / 512",
+        "MiB": 36.55,
+        "forward_and_pool_ms": 24.765,
+        "end_to_end_ms": 79.495,
+        "studies": 100,
+        "warmup": 5,
+        "failed": 0
+      },
+      {
+        "model": "ConvNeXt V2-B / 512",
+        "MiB": 85.55,
+        "forward_and_pool_ms": 30.809,
+        "end_to_end_ms": 77.485,
+        "studies": 100,
+        "warmup": 5,
+        "failed": 0
+      },
+      {
+        "model": "DINOv2-B / 384",
+        "MiB": 85.26,
+        "forward_and_pool_ms": 23.818,
+        "end_to_end_ms": 81.299,
+        "studies": 100,
+        "warmup": 5,
+        "failed": 0
+      },
+      {
+        "model": "Three-model ensemble",
+        "MiB": 256.32,
+        "forward_and_pool_ms": 64.199,
+        "end_to_end_ms": 116.88,
+        "studies": 100,
+        "warmup": 5,
+        "failed": 0
+      }
+    ]
+  },
+  "pooling_replay": {
+    "mean_logits": 0.83381,
+    "mean_probabilities": 0.83319,
+    "max": 0.82949,
+    "logsumexp": 0.78635,
+    "noisy_or": 0.74587
+  }
+}

@@ -1,29 +1,35 @@
-# Study-level chest X-ray classification
+# Training on your own studies
 
-[中文首页](../README.md) · [Experiment data](ablation.json) · [Data and CLI examples](usage.md)
+[Overview](../README.md) · [操作说明](usage.md) · [Public experiment](reproduction.md)
 
-A chest X-ray study can contain a single frontal image or several projections. This PyTorch pipeline produces ten probabilities per study. A shared ConvNeXt V2 encoder and a class-specific residual attention head score each image. The model averages logits across images **before** applying a sigmoid. All studies contribute one row to evaluation.
+Use authorized, de-identified 8-bit grayscale or RGB images. Each line in a JSONL manifest represents one examination. Paths are relative to the manifest directory. This example illustrates the schema.
 
-## Does removing views during training help single-image studies?
-
-We compared a full-view control with a model trained to keep one random image with probability 0.5 on multi-image studies. Both runs used the same CXR-LT pretrained initialization, seed, 512 px input and four-epoch schedule.
-
-![Changes in macro AUROC with 95% paired patient bootstrap intervals](ablation.svg)
-
-The point estimate across 859 validation studies from 228 patients rose from 0.82959 to 0.83398. The 95% interval for the difference included zero. Only the multi-image subgroup had an interval entirely above zero. The original hypothesis about single-image studies remained unsupported.
-
-The analysis uses 2,000 paired patient bootstrap draws and equal weighting across ten labels. Each draw keeps a patient's studies together within the subgroup. These exploratory intervals capture sampling variation conditional on two trained models. They do not capture training variability or establish a subgroup interaction.
-
-## Run locally
-
-From the repository root with Python 3.12, run
-
-```bash
-python -m pip install -r requirements.txt
-python -m src.demo
-python -m unittest discover -s tests -v
+```json
+{"study_id":"s-01","patient_id":"p-01","images":["a.png","b.png"],"labels":[0,0,0,0,0,0,1,0,1,0]}
 ```
 
-The CPU demo generates geometric patterns, trains a small CNN, reloads a SafeTensors checkpoint and checks all 160 validation probabilities. Choose a fresh directory for another run with `--out runs/demo2`.
+Label order is enlarged cardiomediastinum, pneumothorax, consolidation, pneumonia, edema, cardiomegaly, atelectasis, lung opacity, pleural effusion and no finding. In the original cohort, zero means the label was unlisted. Resolve uncertainty explicitly before training. For inference, omit `labels`. DICOM processing is outside this interface.
 
-The public pipeline simplifies the training schedule and model selection. Historical metrics were recomputed from archived predictions. No patient data, pretrained weights or individual predictions are distributed. Pretraining overlap with the validation cohort has not been independently ruled out. This is research code with no clinical validation.
+Partition by patient. Every validation label requires both positive and negative cases. The loader checks for overlapping IDs and resolved paths. It cannot detect a copied image with a new path. Images are padded to a square and normalized. Training adds random cropping and horizontal flips, which require review for laterality-sensitive labels.
+
+## Compare two training runs
+
+From the repository root with CUDA-enabled PyTorch, run the following commands in separate output directories. The optional `--pretrained` flag retrieves timm's default weights. Alternatively supply a compatible local `--encoder path.safetensors` containing `backbone.*` and optional `bn.*` keys. Neither is a release of the original research checkpoint.
+
+```bash
+python -m src.pipeline train --train data/train.jsonl --valid data/dev.jsonl --arch convnextv2_base --pretrained --device cuda --single-probability 0 --out runs/full
+python -m src.pipeline train --train data/train.jsonl --valid data/dev.jsonl --arch convnextv2_base --pretrained --device cuda --single-probability 0.5 --out runs/thin
+python -m src.pipeline predict --checkpoint runs/thin/best.safetensors --manifest data/holdout.jsonl --device cuda --out runs/thin/holdout.csv
+```
+
+`--batch-size` counts studies. `--image-batch` limits images in each encoder call. Reduce the study batch first if memory is limited. Validation retains all images. Checkpoint selection uses overall development AUROC. This public version omits the historical four-image cap and uses a simplified optimizer schedule.
+
+## Evaluate and audit
+
+The following example checks the development results. Use a separate patient-disjoint holdout for inference about generalization.
+
+```bash
+python -m src.compare --targets runs/full/targets.csv --metadata runs/full/metadata.csv --reference runs/full/predictions.csv --candidate runs/thin/predictions.csv
+```
+
+For five-arm analysis, put `targets.csv`, `metadata.csv` and `control.csv`, `single50.csv`, `ap50.csv`, `independent50.csv` and `distill.csv` in one private directory. Run `python -m experiments.subgroups path/to/directory`. Each prediction matrix and target matrix has exactly `Study_id` and `class_1` through `class_10`. Metadata requires `Study_id`, `Subject_id` and `n_images`. Keep patient-level outputs private. The built-in trainer implements the control and random-single intervention. The other three arms require externally prepared predictions.

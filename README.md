@@ -1,20 +1,18 @@
-# CXR Study Classification
+# Multi-view chest X-ray classification
 
-**多视角胸片的检查级多标签分类** · [English](docs/english.md) · [数据与训练](docs/usage.md) · [实验记录](docs/experiments.md) · [CPU 测试](https://github.com/snsididjdjsjsj/cxr-study-classification/actions/workflows/tests.yml)
+[Technical report · PDF](output/pdf/cxr-study-report.pdf) · [Experiments](docs/results.md) · [Reproduce on CPU](docs/reproduction.md) · [中文](README.zh-CN.md)
 
-一次胸片检查可能只有一张正位片，也可能同时包含正位、侧位等多张影像。这个项目把一次检查（Study）作为一个样本，输出 10 个独立概率。无论有几张图，每次检查在评价中只占一行。
+**Does training with fewer views help when only one image is available?** A chest radiograph classifier trained with random image removal scored slightly higher overall. The gain appeared in studies with multiple images. Single-image studies showed no clear improvement.
 
-## 训练时少看一张图，能让模型更擅长单图检查吗？
+![Changes in macro AUROC. Overall +0.00439, single image -0.00186, multiple images +0.01265. Only the multi-image interval excludes zero.](docs/ablation.svg)
 
-在同一组 859 次检查上，训练时以 50% 概率将多图检查随机缩减到一张，整体 Macro-AUROC 从 **0.82959** 升到 **0.83398**。分组后，单图组没有观察到改善，多图组提高了 **0.01265**。只有多图组的差值区间完全高于零。
+The two models shared initialization and training settings. For one model, half of multi-image training studies were reduced to one randomly selected image in expectation. Both models saw every available image at evaluation.
 
-![按患者配对重采样的差值图。整体增加 0.00439，单图减少 0.00186，多图增加 0.01265。](docs/ablation.svg)
+Across **859 studies from 228 patients**, ten-label macro AUROC changed from **0.82959 to 0.83398**. The overall 95% interval included zero. Since 64 patients contributed to both subgroups, a second analysis resampled the same patients in both groups. The difference in gains was **+0.01450** (95% interval +0.00302 to +0.02992). This exploratory contrast is conditional on one pair of trained models. Image count also varies with projection and case mix.
 
-这组结果来自历史验证预测的配对复算。两个模型都使用 CXR-LT 预训练初始化，推理时采用相同的视角处理。区间反映患者抽样变动，未覆盖训练随机性。[查看实验设计与局限](docs/experiments.md) · [汇总数据 JSON](docs/ablation.json)
+## Run the code
 
-## 本地运行
-
-Python 3.12，在仓库根目录执行。安装依赖后，示例可离线运行，仅使用 CPU 和程序生成的几何图案。
+Use Python 3.12 in a fresh virtual environment at the repository root.
 
 ```bash
 python -m pip install -r requirements.txt
@@ -22,18 +20,30 @@ python -m src.demo
 python -m unittest discover -s tests -v
 ```
 
-示例训练一个小型卷积网络，保存最佳权重，重新加载并逐项核对 16 次检查的 160 个预测值。成功时会显示 `Replay matched all 16 studies and 10 labels`。重复运行请指定新目录，例如 `python -m src.demo --out runs/demo2`。
+The offline demo creates geometric patterns, trains a small CNN and checks all 160 probabilities after reloading a SafeTensors checkpoint. For another run choose a fresh output directory with `--out runs/demo2`.
 
-## 从影像到检查
+## A public experiment on real images
 
-| 环节 | 设计与实现 |
-| --- | --- |
-| [样本组织](src/data.py) | 按患者隔离训练与验证，核对检查 ID 和影像路径。仅在训练阶段随机减少视角。 |
-| [模型](src/model.py) | 共享 ConvNeXt V2 编码器。每个类别独立计算空间注意力，作为全局平均池化的残差。 |
-| [训练和推理](src/pipeline.py) | 对同一次检查的图像 logits 取均值，再做多标签学习或 sigmoid 推理。训练和重放使用相同的模型定义。 |
-| [评价](src/study_metrics.py) | 按检查 ID 对齐两张表，计算十个类别等权的 Macro-AUROC。缺失、重复、单值类别会触发错误。 |
-| [对照分析](src/compare.py) | 两个模型使用同一批重采样患者，保留每名患者在相应分组内的全部检查，估计差值区间。 |
+```bash
+python -m experiments.chestmnist
+```
 
-[使用自己的数据](docs/usage.md) · [T4 部署计时](docs/experiments.md#t4-部署计时)
+This command downloads and verifies [ChestMNIST](https://zenodo.org/records/10519652), trains six small networks on CPU and writes per-label results. The comparison holds initialization and minibatch order fixed within each seed.
 
-仓库提供研究代码和汇总结果。原始影像、逐例标签、患者信息、历史预测与训练权重均未分发。合成示例只检验工程流程。本项目未经临床验证，不用于诊断。
+| Loss | Test macro AUROC | Test macro average precision |
+| --- | ---: | ---: |
+| Binary cross-entropy | 0.64495 | 0.08525 |
+| Asymmetric loss variant | 0.66094 | 0.08947 |
+
+Means across three seeds on the 14-label, single-image benchmark. This tests a separate question about the loss function. Testing the view-removal hypothesis requires actual multi-image studies. [Protocol and full scores](docs/reproduction.md)
+
+## Inside the study pipeline
+
+1. [Group images](src/data.py) by examination, reject patient overlap between splits and sample views during training.
+2. [Encode each image](src/model.py) using a shared ConvNeXt V2 backbone and a class-specific residual attention head.
+3. [Average logits within a study](src/pipeline.py) before applying the sigmoid. Each examination contributes one row to evaluation.
+4. [Validate IDs and labels](src/study_metrics.py) and estimate [paired patient intervals](src/compare.py) and a [joint subgroup contrast](experiments/subgroups.py).
+
+[Use your own data](docs/english.md) · [Five training variants and T4 latency](docs/results.md) · [Public aggregate evidence](docs/subgroups.json)
+
+The historical study used CXR-LT initialization. Upstream pretraining overlap cannot be ruled out. The public interface simplifies the training schedule and checkpoint selection. Private images, individual records and model weights are excluded. This research code has no clinical validation.

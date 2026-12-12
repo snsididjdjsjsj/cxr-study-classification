@@ -17,21 +17,21 @@
     <g transform="translate(0,128)">
       <text x="32" y="1" font-weight="bold" font-size="18">All studies</text>
       <text x="32" y="20" font-size="14" fill="#b1c8de">859 studies</text>
-      <path d="M412 -7V7 M412 0H593 M593 -7V7" stroke="#a9cbf5" stroke-width="3"/>
+      <path d="M410 -7V7 M410 0H596 M596 -7V7" stroke="#a9cbf5" stroke-width="3"/>
       <circle cx="501" cy="0" r="8" fill="#a9cbf5" stroke="#101e2e" stroke-width="2"/>
       <text x="968" y="6" text-anchor="end" font-family="monospace" font-size="20" font-weight="bold" fill="#a9cbf5">+0.00439</text>
     </g>
     <g transform="translate(0,187)">
       <text x="32" y="1" font-weight="bold" font-size="18">Single image</text>
       <text x="32" y="20" font-size="14" fill="#b1c8de">391 studies</text>
-      <path d="M300 -7V7 M300 0H539 M539 -7V7" stroke="#a9cbf5" stroke-width="3"/>
+      <path d="M302 -7V7 M302 0H530 M530 -7V7" stroke="#a9cbf5" stroke-width="3"/>
       <circle cx="426" cy="0" r="8" fill="#a9cbf5" stroke="#101e2e" stroke-width="2"/>
       <text x="968" y="6" text-anchor="end" font-family="monospace" font-size="20" font-weight="bold" fill="#a9cbf5">-0.00186</text>
     </g>
     <g transform="translate(0,246)">
       <text x="32" y="1" font-weight="bold" font-size="18">Multiple images</text>
       <text x="32" y="20" font-size="14" fill="#b1c8de">468 studies</text>
-      <path d="M500 -7V7 M500 0H736 M736 -7V7" stroke="#5fe3c8" stroke-width="3"/>
+      <path d="M498 -7V7 M498 0H738 M738 -7V7" stroke="#5fe3c8" stroke-width="3"/>
       <circle cx="600" cy="0" r="8" fill="#5fe3c8" stroke="#101e2e" stroke-width="2"/>
       <text x="968" y="6" text-anchor="end" font-family="monospace" font-size="20" font-weight="bold" fill="#5fe3c8">+0.01265</text>
     </g>
